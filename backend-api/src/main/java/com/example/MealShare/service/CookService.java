@@ -148,9 +148,12 @@ public class CookService {
     }
       // checks the email and password for cook log in; one message for both so neither is revealed
     public CookEntity login(String email, String password) {
-        return cookRepository.findByEmail(email)
-                .filter(c -> c.getPassword() != null
+        return cookRepository.findAll().stream()
+                .filter(c -> c.getEmail() != null
+                        && c.getEmail().equalsIgnoreCase(email)
+                        && c.getPassword() != null
                         && c.getPassword().equals(password))
+                .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
                         "Invalid email or password"

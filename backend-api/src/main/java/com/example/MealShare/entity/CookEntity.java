@@ -3,9 +3,7 @@ package com.example.MealShare.entity;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -34,8 +32,7 @@ public class CookEntity {
     // each cook must have a unique email address in the database
     @Column(unique = true)
     private String email;
-
-    // accepted in requests but never sent back in responses
+  
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String cuisine;

@@ -1,17 +1,15 @@
-<#import "/layout.ftlh" as l>
-<@l.page title="Something went wrong">
+<#import "layout.ftlh" as layout>
+<@layout.page title="Not Found">
 
   <section class="page-section">
-    <div class="container section-heading">
-      <#if (status!0) == 404>
-        <h1>Page not found</h1>
-        <p>We couldn't find what you were looking for. It may have been moved or deleted.</p>
-      <#else>
+    <div class="container">
+      <div class="card confirm-box">
         <h1>Something went wrong</h1>
-        <p>We couldn't complete that request. Please try again in a moment.</p>
-      </#if>
-      <p><a href="/" class="btn btn-primary">Back to home</a></p>
+        <p>${errorMessage!"The page you were looking for doesn't exist."}</p>
+        <p style="color:var(--color-text-muted);">Status ${(status!0)?c} ${error!''} for ${path!''}</p>
+        <a href="/" class="btn btn-primary">Back to Home</a>
+      </div>
     </div>
   </section>
 
-</@l.page>
+</@layout.page>

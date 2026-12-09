@@ -76,8 +76,8 @@ public class CookService {
 
     // checks the email and saves a new cook
     public CookEntity createCook(CookEntity cook) {
-
         checkPassword(cook.getPassword());
+        
 
         // prevents two cooks from registering with the same email
         if (cookRepository.existsByEmail(cook.getEmail())) {
@@ -121,7 +121,13 @@ public class CookService {
         // leaves the old password alone if the request did not include a new one
         if (updated.getPassword() != null
                 && !updated.getPassword().isBlank()) {
-            checkPassword(updated.getPassword());
+                  // a cook with meal plans cannot be deleted until the plans are removed
+        if (mealPlanRepository.existsByCook_Id(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Delete this cook's meal plans before deleting the account"
+            );
+        }
             existing.setPassword(updated.getPassword());
         }
 
@@ -138,18 +144,9 @@ public class CookService {
             );
         }
 
-        // a cook with meal plans cannot be deleted until the plans are removed
-        if (mealPlanRepository.existsByCook_Id(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Delete this cook's meal plans before deleting the account"
-            );
-        }
-
         cookRepository.deleteById(id);
     }
-
-    // checks the email and password for cook log in; one message for both so neither is revealed
+      // checks the email and password for cook log in; one message for both so neither is revealed
     public CookEntity login(String email, String password) {
         return cookRepository.findByEmail(email)
                 .filter(c -> c.getPassword() != null

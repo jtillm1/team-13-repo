@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.example.MealShare.entity.CookEntity;
 import com.example.MealShare.entity.CustomerEntity;
 import com.example.MealShare.service.CookService;
 import com.example.MealShare.service.CustomerService;
@@ -48,19 +47,6 @@ public class CustomerPageController {
         this.cookService = cookService;
     }
 
-    // loads the home page and adds up to four cooks to the featured section
-    @GetMapping("/")
-    public String home(Model model) {
-        List<CookEntity> cooks = cookService.getAllCooks();
-
-        // avoids an error if the database has fewer than four cooks
-        model.addAttribute(
-                "featuredCooks",
-                cooks.subList(0, Math.min(4, cooks.size()))
-        );
-
-        return "index";
-    }
 
     // displays an empty registration form
     @GetMapping("/customers/new")

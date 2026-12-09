@@ -1,111 +1,172 @@
 package com.example.MealShare.service;
 
-import com.example.MealShare.entity.CookEntity;
-import com.example.MealShare.repository.CookRepository;
+import java.time.LocalDate;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDate;
-import java.util.List;
+import com.example.MealShare.entity.CookEntity;
+import com.example.MealShare.repository.CookRepository;
+import com.example.MealShare.repository.MealPlanRepository;
 
+// service contains the rules and operations used by cook controllers
 @Service
 public class CookService {
 
-    private static final int MIN_PASSWORD_LENGTH = 8;
-
     private final CookRepository cookRepository;
+    private final MealPlanRepository mealPlanRepository;
 
-    public CookService(CookRepository cookRepository) {
+    // spring injects the repositories so the service can access the cooks and meal plans tables
+    public CookService(CookRepository cookRepository, MealPlanRepository mealPlanRepository) {
         this.cookRepository = cookRepository;
+        this.mealPlanRepository = mealPlanRepository;
     }
 
+    // returns every cook stored in the database
     public List<CookEntity> getAllCooks() {
         return cookRepository.findAll();
     }
 
-    /** Cooks that list the given cuisine (case-insensitive). */
+    // returns only cooks whose cuisine matches the requested cuisine
     public List<CookEntity> getCooksByCuisine(String cuisine) {
-        String wanted = cuisine.trim();
         return cookRepository.findAll().stream()
-                .filter(cook -> cook.getCuisineTags().stream().anyMatch(tag -> tag.equalsIgnoreCase(wanted)))
+                .filter(c -> c.getCuisine() != null
+                        && c.getCuisine().equalsIgnoreCase(cuisine))
                 .toList();
     }
 
+    // searches cooks using any combination of name, cuisine, and dietary preference
+    public List<CookEntity> search(
+            String name,
+            String cuisine,
+            String diet) {
+
+        return cookRepository.findAll().stream()
+                // if no name was entered, keep every cook; otherwise match part of the name
+                .filter(c -> name == null || name.isBlank()
+                        || (c.getName() != null
+                        && c.getName().toLowerCase()
+                        .contains(name.toLowerCase().trim())))
+
+                // if no cuisine was selected, keep every cook; otherwise match cuisine
+                .filter(c -> cuisine == null || cuisine.isBlank()
+                        || (c.getCuisine() != null
+                        && c.getCuisine().equalsIgnoreCase(cuisine)))
+
+                // if no diet was selected, keep every cook; otherwise check their diet list
+                .filter(c -> diet == null || diet.isBlank()
+                        || (c.getDietaryOptions() != null
+                        && c.getDietaryOptions().stream()
+                        .anyMatch(d -> d.equalsIgnoreCase(diet))))
+
+                // turns the matching stream back into a list for the page
+                .toList();
+    }
+
+    // finds one cook by id or returns a 404 not found error
     public CookEntity getCookById(Long id) {
         return cookRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "We couldn't find a cook with id " + id + "."));
+                        HttpStatus.NOT_FOUND,
+                        "Cook not found with id " + id
+                ));
     }
 
+    // checks the email and saves a new cook
     public CookEntity createCook(CookEntity cook) {
-        requirePassword(cook.getPassword());
-        cook.setEmail(normalize(cook.getEmail()));
+
+        checkPassword(cook.getPassword());
+
+        // prevents two cooks from registering with the same email
         if (cookRepository.existsByEmail(cook.getEmail())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "An account with that email already exists. Try logging in instead.");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "A cook with that email already exists"
+            );
         }
-        cook.setId(null); // force an INSERT; the database generates the id
+
+        // makes sure the database creates a new id instead of reusing a supplied one
+        cook.setId(null);
+
+        // gives the cook today's date if no join date was supplied
         if (cook.getJoinedDate() == null) {
             cook.setJoinedDate(LocalDate.now());
         }
+
         return cookRepository.save(cook);
     }
 
+    // updates an existing cook while keeping the original database record
     public CookEntity updateCook(Long id, CookEntity updated) {
+
+        // finds the current record first; this also throws 404 if it does not exist
         CookEntity existing = getCookById(id);
 
-        String email = normalize(updated.getEmail());
-        if (cookRepository.existsByEmailAndIdNot(email, id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Another account already uses that email.");
-        }
-
-        existing.setFirstName(updated.getFirstName());
-        existing.setLastName(updated.getLastName());
+        // copies the editable fields from the submitted object to the existing record
         existing.setName(updated.getName());
         existing.setDescription(updated.getDescription());
-        existing.setEmail(email);
-        existing.setLocation(updated.getLocation());
-        existing.setPhone(updated.getPhone());
-        existing.setPriceRange(updated.getPriceRange());
-        existing.setCuisineTags(updated.getCuisineTags());
-        existing.setDietaryTags(updated.getDietaryTags());
+        existing.setEmail(updated.getEmail());
+        existing.setCuisine(updated.getCuisine());
+        existing.setDietaryOptions(updated.getDietaryOptions());
+        existing.setRating(updated.getRating());
+        existing.setImageUrl(updated.getImageUrl());
 
-        // Optional on update: keep the old value when the request leaves these out.
-        if (updated.getPassword() != null && !updated.getPassword().isBlank()) {
-            requirePassword(updated.getPassword());
-            existing.setPassword(updated.getPassword());
-        }
-        if (updated.getRating() != null) {
-            existing.setRating(updated.getRating());
-        }
+        // only changes the join date if a new one was supplied
         if (updated.getJoinedDate() != null) {
             existing.setJoinedDate(updated.getJoinedDate());
         }
+
+        // leaves the old password alone if the request did not include a new one
+        if (updated.getPassword() != null
+                && !updated.getPassword().isBlank()) {
+            checkPassword(updated.getPassword());
+            existing.setPassword(updated.getPassword());
+        }
+
         return cookRepository.save(existing);
     }
 
+    // deletes a cook after confirming that the id exists
     public void deleteCook(Long id) {
-        cookRepository.delete(getCookById(id));
-    }
 
-    /** Checks the email and password; the same message is used for both so neither is revealed. */
-    public CookEntity login(String email, String password) {
-        return cookRepository.findByEmail(normalize(email))
-                .filter(cook -> password.equals(cook.getPassword()))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "We couldn't find an account with that email and password."));
-    }
-
-    private void requirePassword(String password) {
-        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
+        if (!cookRepository.existsById(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Cook not found with id " + id
+            );
         }
+
+        // a cook with meal plans cannot be deleted until the plans are removed
+        if (mealPlanRepository.existsByCook_Id(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Delete this cook's meal plans before deleting the account"
+            );
+        }
+
+        cookRepository.deleteById(id);
     }
 
-    private String normalize(String email) {
-        return email == null ? null : email.trim().toLowerCase();
+    // checks the email and password for cook log in; one message for both so neither is revealed
+    public CookEntity login(String email, String password) {
+        return cookRepository.findByEmail(email)
+                .filter(c -> c.getPassword() != null
+                        && c.getPassword().equals(password))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid email or password"
+                ));
+    }
+
+    // passwords must be at least 6 characters, same rule as customers
+    private void checkPassword(String password) {
+        if (password == null || password.length() < 6) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Password must be at least 6 characters"
+            );
+        }
     }
 }

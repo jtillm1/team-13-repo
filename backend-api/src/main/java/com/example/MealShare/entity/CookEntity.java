@@ -1,127 +1,162 @@
 package com.example.MealShare.entity;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+
+// tells jpa that this java class represents a database entity
 @Entity
+// connects this entity to the cooks table in postgresql
 @Table(name = "cooks")
 public class CookEntity {
 
+    // primary key generated automatically when a cook is inserted
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "First name is required.")
-    private String firstName;
-
-    @NotBlank(message = "Last name is required.")
-    private String lastName;
-
-    // The business / cook name customers see
-    @NotBlank(message = "Business name is required.")
-    @Column(nullable = false)
+    // basic cook profile information stored as columns in the cooks table
     private String name;
-
-    @Size(max = 1000, message = "Description must be 1000 characters or fewer.")
-    @Column(length = 1000)
     private String description;
 
-    @NotBlank(message = "Email is required.")
-    @Email(message = "Email must be a valid address.")
-    @Column(nullable = false, unique = true)
+    // each cook must have a unique email address in the database
+    @Column(unique = true)
     private String email;
 
-    // WRITE_ONLY: accepted in incoming JSON, never sent back in responses.
-    // Length is checked in CookService so that PUT can leave it out.
+    // accepted in requests but never sent back in responses
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    @Column(nullable = false)
     private String password;
+    private String cuisine;
 
-    private String location;
+    // one cook can have multiple dietary options, stored in a separate table
+    @ElementCollection
+    @CollectionTable(
+            name = "cook_dietary_options",
+            joinColumns = @JoinColumn(name = "cook_id")
+    )
+    @Column(name = "dietary_option")
+    private List<String> dietaryOptions = new ArrayList<>();
 
-    private String phone;
-
-    @Pattern(regexp = "^[$]{1,3}$", message = "Price range must be $, $$ or $$$.")
-    private String priceRange;
-
-    // e.g. Italian, Mexican, American, Asian, Mediterranean
-    @Convert(converter = StringListConverter.class)
-    @Column(length = 500)
-    private List<String> cuisineTags = new ArrayList<>();
-
-    // e.g. Vegetarian, Vegan, Gluten-Free, Dairy-Free, High-Protein
-    @Convert(converter = StringListConverter.class)
-    @Column(length = 500)
-    private List<String> dietaryTags = new ArrayList<>();
-
-    @DecimalMin(value = "0.0", message = "Rating must be between 0 and 5.")
-    @DecimalMax(value = "5.0", message = "Rating must be between 0 and 5.")
+    // wrapper type Double allows the database value to be null
     private Double rating;
-
+    private String imageUrl;
     private LocalDate joinedDate;
 
+    // jpa needs an empty constructor when it loads a cook from the database
     public CookEntity() {
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
-
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
-
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
-
-    public String getLocation() { return location; }
-    public void setLocation(String location) { this.location = location; }
-
-    public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
-
-    public String getPriceRange() { return priceRange; }
-    public void setPriceRange(String priceRange) { this.priceRange = priceRange; }
-
-    public List<String> getCuisineTags() { return cuisineTags; }
-    public void setCuisineTags(List<String> cuisineTags) {
-        this.cuisineTags = cuisineTags == null ? new ArrayList<>() : new ArrayList<>(cuisineTags);
+    // returns the cook's database id
+    public Long getId() {
+        return id;
     }
 
-    public List<String> getDietaryTags() { return dietaryTags; }
-    public void setDietaryTags(List<String> dietaryTags) {
-        this.dietaryTags = dietaryTags == null ? new ArrayList<>() : new ArrayList<>(dietaryTags);
+    // sets the cook's database id
+    public void setId(Long id) {
+        this.id = id;
     }
 
-    public Double getRating() { return rating; }
-    public void setRating(Double rating) { this.rating = rating; }
+    // returns the cook's name
+    public String getName() {
+        return name;
+    }
 
-    public LocalDate getJoinedDate() { return joinedDate; }
-    public void setJoinedDate(LocalDate joinedDate) { this.joinedDate = joinedDate; }
+    // changes the cook's name
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    // returns the cook's description
+    public String getDescription() {
+        return description;
+    }
+
+    // changes the cook's description
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    // returns the cook's email
+    public String getEmail() {
+        return email;
+    }
+
+    // changes the cook's email
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    // returns the cook's password
+    public String getPassword() {
+        return password;
+    }
+
+    // changes the cook's password
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    // returns the cook's cuisine
+    public String getCuisine() {
+        return cuisine;
+    }
+
+    // changes the cook's cuisine
+    public void setCuisine(String cuisine) {
+        this.cuisine = cuisine;
+    }
+
+    // returns the list of dietary options for this cook
+    public List<String> getDietaryOptions() {
+        return dietaryOptions;
+    }
+
+    // safely copies the supplied list so the entity keeps its own list
+    public void setDietaryOptions(List<String> dietaryOptions) {
+        this.dietaryOptions = dietaryOptions == null
+                ? new ArrayList<>()
+                : new ArrayList<>(dietaryOptions);
+    }
+
+    // returns the cook's rating
+    public Double getRating() {
+        return rating;
+    }
+
+    // changes the cook's rating
+    public void setRating(Double rating) {
+        this.rating = rating;
+    }
+
+    // returns the profile image path
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    // changes the profile image path
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    // returns the date the cook joined
+    public LocalDate getJoinedDate() {
+        return joinedDate;
+    }
+
+    // changes the date the cook joined
+    public void setJoinedDate(LocalDate joinedDate) {
+        this.joinedDate = joinedDate;
+    }
 }

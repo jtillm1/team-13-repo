@@ -1,19 +1,11 @@
 package com.example.MealShare.repository;
 
-import java.util.List;
-import java.util.Optional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-
 import com.example.MealShare.entity.CookEntity;
 
-@Repository
+// gives us built-in database methods for the cooks table
 public interface CookRepository extends JpaRepository<CookEntity, Long> {
 
-    Optional<CookEntity> findByEmail(String email);
-
+    // checks whether a cook already uses this email address
     boolean existsByEmail(String email);
-
-    List<CookEntity> findByCuisineIgnoreCase(String cuisine);
 }

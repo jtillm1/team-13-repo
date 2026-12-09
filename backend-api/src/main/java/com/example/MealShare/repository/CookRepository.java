@@ -1,5 +1,5 @@
 package com.example.MealShare.repository;
-
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import com.example.MealShare.entity.CookEntity;
 
@@ -8,4 +8,5 @@ public interface CookRepository extends JpaRepository<CookEntity, Long> {
 
     // checks whether a cook already uses this email address
     boolean existsByEmail(String email);
+    import java.util.Optional;
 }

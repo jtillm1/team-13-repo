@@ -9,16 +9,19 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.MealShare.entity.CookEntity;
 import com.example.MealShare.repository.CookRepository;
+import com.example.MealShare.repository.MealPlanRepository;
 
 // service contains the rules and operations used by cook controllers
 @Service
 public class CookService {
 
     private final CookRepository cookRepository;
+    private final MealPlanRepository mealPlanRepository;
 
-    // spring injects the repository so the service can access the cooks table
-    public CookService(CookRepository cookRepository) {
+    // spring injects the repositories so the service can access the cooks and meal plans tables
+    public CookService(CookRepository cookRepository, MealPlanRepository mealPlanRepository) {
         this.cookRepository = cookRepository;
+        this.mealPlanRepository = mealPlanRepository;
     }
 
     // returns every cook stored in the database
@@ -73,6 +76,8 @@ public class CookService {
 
     // checks the email and saves a new cook
     public CookEntity createCook(CookEntity cook) {
+        checkPassword(cook.getPassword());
+        
 
         // prevents two cooks from registering with the same email
         if (cookRepository.existsByEmail(cook.getEmail())) {
@@ -116,6 +121,13 @@ public class CookService {
         // leaves the old password alone if the request did not include a new one
         if (updated.getPassword() != null
                 && !updated.getPassword().isBlank()) {
+                  // a cook with meal plans cannot be deleted until the plans are removed
+        if (mealPlanRepository.existsByCook_Id(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Delete this cook's meal plans before deleting the account"
+            );
+        }
             existing.setPassword(updated.getPassword());
         }
 
@@ -133,5 +145,25 @@ public class CookService {
         }
 
         cookRepository.deleteById(id);
+    }
+      // checks the email and password for cook log in; one message for both so neither is revealed
+    public CookEntity login(String email, String password) {
+        return cookRepository.findByEmail(email)
+                .filter(c -> c.getPassword() != null
+                        && c.getPassword().equals(password))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid email or password"
+                ));
+    }
+
+    // passwords must be at least 6 characters, same rule as customers
+    private void checkPassword(String password) {
+        if (password == null || password.length() < 6) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Password must be at least 6 characters"
+            );
+        }
     }
 }

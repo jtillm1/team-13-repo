@@ -14,7 +14,15 @@
       <a href="/" class="logo">Meal<span>Share</span></a>
       <ul class="nav-links">
         <li><a href="/browse-cooks">Browse Cooks</a></li>
-        <#if customerId??>
+        <#if cookId??>
+          <li><a href="/providers/${cookId?c}">Dashboard</a></li>
+          <li><a href="/providers/${cookId?c}/plans">Plans</a></li>
+          <li><a href="/providers/${cookId?c}/subscribers">Subscribers</a></li>
+          <li><a href="/providers/${cookId?c}/activity">Activity</a></li>
+          <li><a href="/providers/${cookId?c}/edit">Profile</a></li>
+          <li><a href="/providers/logout">Log Out</a></li>
+          <li class="pill">Hi, ${cookName!''}</li>
+        <#elseif customerId??>
           <li><a href="/customers/${customerId?c}">Dashboard</a></li>
           <li><a href="/customers/${customerId?c}/edit">Settings</a></li>
           <li><a href="/customers/logout">Log Out</a></li>
@@ -22,6 +30,7 @@
         <#else>
           <li><a href="/customers/login">Log In</a></li>
           <li><a href="/customers/new" class="pill">Sign Up</a></li>
+          <li><a href="/providers/login">For Cooks</a></li>
         </#if>
       </ul>
     </div>

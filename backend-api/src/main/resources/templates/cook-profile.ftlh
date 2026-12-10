@@ -130,6 +130,12 @@
             <div class="review-stars"><#list 1..5 as i><#if i lte r.rating>&#9733;<#else>&#9734;</#if></#list></div>
             <p style="margin:4px 0;"><#if r.comment?has_content>${r.comment}<#else><em>No written comments</em></#if></p>
             <span style="font-size:0.85rem; color:var(--color-text-muted);">${r.customer.firstName} &middot; ${r.order.plan.name}</span>
+            <#if (r.reply!'')?has_content>
+              <div style="margin-top:8px; padding:10px 14px; border-left:3px solid var(--color-primary); background:rgba(0,0,0,0.03);">
+                <strong>Reply from ${cook.name!'the cook'}</strong>
+                <p style="margin:4px 0 0;">${r.reply}</p>
+              </div>
+            </#if>
           </div>
         <#else>
           <p>No reviews yet for this cook.</p>

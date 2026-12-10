@@ -49,7 +49,7 @@
             <div>
               <strong>${s.planName!''}</strong> - ${s.plan.cookName!''}<br>
               <span style="color:var(--color-text-muted); font-size:0.9rem;">
-                ${s.servings} serving(s) &middot; every ${s.deliveryDay!'-'} &middot; $${(s.priceAtSignup!0)?string("0.00")} per delivery
+                ${s.servings} serving(s) &middot; every ${s.deliveryDay!'-'} &middot; $${(s.priceAtSignup!0)?string("0.00")} per delivery<#if s.lastDeliveredDate??> &middot; last delivered ${s.lastDeliveredDate}</#if>
               </span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">

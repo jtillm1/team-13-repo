@@ -61,6 +61,9 @@ public class SubscriptionEntity {
 
     private LocalDate cancelledDate;
 
+    // the last time the cook marked a delivery for this subscription
+    private LocalDate lastDeliveredDate;
+
     public SubscriptionEntity() {
     }
 
@@ -101,6 +104,9 @@ public class SubscriptionEntity {
 
     public LocalDate getCreatedDate() { return createdDate; }
     public void setCreatedDate(LocalDate createdDate) { this.createdDate = createdDate; }
+
+    public LocalDate getLastDeliveredDate() { return lastDeliveredDate; }
+    public void setLastDeliveredDate(LocalDate lastDeliveredDate) { this.lastDeliveredDate = lastDeliveredDate; }
 
     public LocalDate getCancelledDate() { return cancelledDate; }
     public void setCancelledDate(LocalDate cancelledDate) { this.cancelledDate = cancelledDate; }

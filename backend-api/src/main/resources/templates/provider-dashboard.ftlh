@@ -43,6 +43,16 @@
           <a href="/providers/${cook.id?c}/subscribers" class="btn btn-outline btn-small">View subscribers</a>
         </div>
         <div class="card">
+          <h3>Orders</h3>
+          <p>See one-time orders and mark them delivered.</p>
+          <a href="/providers/${cook.id?c}/orders" class="btn btn-outline btn-small">View orders</a>
+        </div>
+        <div class="card">
+          <h3>Reviews</h3>
+          <p>Read what customers say and reply to their reviews.</p>
+          <a href="/providers/${cook.id?c}/reviews" class="btn btn-outline btn-small">View reviews</a>
+        </div>
+        <div class="card">
           <h3>Activity</h3>
           <p>See when customers subscribe, change or cancel their subscriptions.</p>
           <a href="/providers/${cook.id?c}/activity" class="btn btn-outline btn-small">View activity</a>

@@ -18,6 +18,8 @@
           <li><a href="/providers/${cookId?c}">Dashboard</a></li>
           <li><a href="/providers/${cookId?c}/plans">Plans</a></li>
           <li><a href="/providers/${cookId?c}/subscribers">Subscribers</a></li>
+          <li><a href="/providers/${cookId?c}/orders">Orders</a></li>
+          <li><a href="/providers/${cookId?c}/reviews">Reviews</a></li>
           <li><a href="/providers/${cookId?c}/activity">Activity</a></li>
           <li><a href="/providers/${cookId?c}/edit">Profile</a></li>
           <li><a href="/providers/logout">Log Out</a></li>

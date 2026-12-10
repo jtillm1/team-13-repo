@@ -1,5 +1,6 @@
 package com.example.MealShare.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -71,6 +72,30 @@ public class ReviewService {
 
     public List<ReviewEntity> getReviewsForCook(Long cookId) {
         return reviewRepository.findByCook_IdOrderByCreatedAtDescIdDesc(cookId);
+    }
+
+    // US: a cook answers a review of their own; replying again replaces the earlier reply
+    @Transactional
+    public ReviewEntity reply(Long cookId, Long reviewId, String reply) {
+        ReviewEntity review = reviewRepository.findById(reviewId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Review not found"));
+        if (!review.getCook().getId().equals(cookId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "That review isn't about one of your meal plans");
+        }
+        String text = reply == null ? "" : reply.trim();
+        if (text.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Please write a reply");
+        }
+        if (text.length() > 1000) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Replies must be 1000 characters or fewer");
+        }
+        review.setReply(text);
+        review.setRepliedAt(LocalDateTime.now());
+        return reviewRepository.save(review);
     }
 
     // the cook's rating becomes the average of all their reviews

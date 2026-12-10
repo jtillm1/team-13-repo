@@ -24,6 +24,12 @@
               <p style="margin:4px 0;">${sub.servings} serving(s) per delivery &middot; delivered on ${sub.deliveryDay}</p>
               <p style="margin:4px 0;">${sub.price} per delivery</p>
               <p style="margin:4px 0; font-size:0.9rem;">Subscribed ${sub.since}<#if !sub.active> &middot; cancelled ${sub.cancelledOn}</#if></p>
+              <p style="margin:4px 0; font-size:0.9rem;">Last delivered: ${sub.lastDelivered}</p>
+              <#if sub.active>
+                <form method="post" action="/providers/${cookId?c}/subscribers/${sub.id?c}/delivered">
+                  <button type="submit" class="btn btn-primary btn-small">Mark delivered</button>
+                </form>
+              </#if>
               <#if sub.notes != "-">
                 <p style="color:var(--color-text-muted); font-size:0.9rem;">Notes: ${sub.notes}</p>
               </#if>

@@ -44,6 +44,12 @@ public class ReviewEntity {
 
     private LocalDateTime createdAt;
 
+    // the cook's public reply to this review (null until they reply)
+    @Column(length = 1000)
+    private String reply;
+
+    private LocalDateTime repliedAt;
+
     public ReviewEntity() {
     }
 
@@ -71,6 +77,12 @@ public class ReviewEntity {
 
     public String getComment() { return comment; }
     public void setComment(String comment) { this.comment = comment; }
+
+    public String getReply() { return reply; }
+    public void setReply(String reply) { this.reply = reply; }
+
+    public LocalDateTime getRepliedAt() { return repliedAt; }
+    public void setRepliedAt(LocalDateTime repliedAt) { this.repliedAt = repliedAt; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

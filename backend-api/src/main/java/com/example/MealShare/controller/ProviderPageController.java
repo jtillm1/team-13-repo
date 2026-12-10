@@ -585,6 +585,8 @@ public class ProviderPageController {
 
     private Map<String, Object> subscriptionRow(SubscriptionEntity sub) {
         Map<String, Object> row = new LinkedHashMap<>();
+        row.put("id", sub.getId());
+        row.put("lastDelivered", sub.getLastDeliveredDate() == null ? "not yet" : sub.getLastDeliveredDate().toString());
         row.put("customerName", sub.getCustomerName());
         row.put("customerEmail", sub.getCustomerEmail());
         row.put("planName", sub.getPlanName());

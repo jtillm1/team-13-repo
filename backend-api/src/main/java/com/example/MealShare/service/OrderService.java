@@ -109,6 +109,28 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
+    // the cook's side: every one-time order placed for this cook's plans
+    public List<OrderEntity> getOrdersForCook(Long cookId) {
+        return orderRepository.findByPlan_Cook_IdOrderByPlacedAtDescIdDesc(cookId);
+    }
+
+    // the cook confirms the food was delivered, which also unlocks the customer's review
+    public OrderEntity markDeliveredByCook(Long orderId, Long cookId) {
+        OrderEntity order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Order not found"));
+        if (!order.getPlan().getCook().getId().equals(cookId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "That order isn't for one of your plans");
+        }
+        if (order.getStatus() != OrderStatus.ACTIVE) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Only an active order can be marked as delivered");
+        }
+        order.setStatus(OrderStatus.DELIVERED);
+        return orderRepository.save(order);
+    }
+
     // called by the review service after a review is saved
     public void markReviewed(OrderEntity order) {
         order.setReviewed(true);

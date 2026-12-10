@@ -1,69 +1,42 @@
-<#macro page title="MealShare">
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${title} | MealShare</title>
-  <link rel="stylesheet" href="/css/style.css" />
-</head>
-<body>
+<#import "layout.ftlh" as layout>
+<@layout.page title="Home">
 
-  <nav class="navbar">
+  <section class="hero page-section">
     <div class="container">
-      <a href="/" class="logo">Meal<span>Share</span></a>
-      <ul class="nav-links">
-        <li><a href="/browse-cooks">Browse Cooks</a></li>
+      <h1>MealShare</h1>
+      <p>Order home-cooked meals and meal plans from local cooks who match your cuisine and dietary preferences.</p>
+      <div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;">
         <#if cookId??>
-          <li><a href="/providers/${cookId?c}">Dashboard</a></li>
-          <li><a href="/providers/${cookId?c}/plans">Plans</a></li>
-          <li><a href="/providers/${cookId?c}/subscribers">Subscribers</a></li>
-          <li><a href="/providers/${cookId?c}/activity">Activity</a></li>
-          <li><a href="/providers/${cookId?c}/edit">Profile</a></li>
-          <li><a href="/providers/logout">Log Out</a></li>
-          <li class="pill">Hi, ${cookName!''}</li>
+          <a href="/providers/${cookId?c}" class="btn btn-accent">Go to Dashboard</a>
         <#elseif customerId??>
-          <li><a href="/customers/${customerId?c}">Dashboard</a></li>
-          <li><a href="/customers/${customerId?c}/edit">Settings</a></li>
-          <li><a href="/customers/logout">Log Out</a></li>
-          <li class="pill">Hi, ${customerName}</li>
+          <a href="/browse-cooks" class="btn btn-accent">Browse Cooks</a>
         <#else>
-          <li><a href="/customers/login">Log In</a></li>
-          <li><a href="/customers/new" class="pill">Sign Up</a></li>
-          <li><a href="/providers/login">For Cooks</a></li>
+          <a href="/customers/new" class="btn btn-accent">Sign Up as a Customer</a>
+          <a href="/customers/login" class="btn btn-outline-light">Log In</a>
+          <a href="/providers/new" class="btn btn-outline-light">Sign Up as a Cook</a>
+          <a href="/providers/login" class="btn btn-outline-light">Cook Log In</a>
         </#if>
-      </ul>
+      </div>
     </div>
-  </nav>
+  </section>
 
-  <#if flash??>
-    <div class="container"><p class="alert">${flash}</p></div>
-  </#if>
-
-  <#nested>
-
-  <footer>
-    <p>MealShare demo prototype - CSC 340</p>
-  </footer>
-
-</body>
-</html>
-</#macro>
-
-<#macro cookCard cook>
-  <a class="card preview-card" href="/browse-cooks/${cook.id?c}">
-    <div class="photo-block chef">
-      <#if cook.imageUrl?has_content>
-        <img src="${cook.imageUrl}" alt="${cook.name!''}">
+  <section class="page-section tight">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Meet a few of our cooks</h2>
+        <p>Home cooks and caterers near you, rated by real customers.</p>
+      </div>
+      <#if featuredCooks?size == 0>
+        <p>No cooks have joined yet.</p>
       <#else>
-        <span style="color:#fff;">${(cook.name!'?')?substring(0, 1)}</span>
+        <div class="grid grid-3">
+          <#list featuredCooks as cook>
+            <@layout.cookCard cook=cook />
+          </#list>
+        </div>
       </#if>
+      <p style="margin-top:16px;"><a href="/browse-cooks">Browse all cooks &rarr;</a></p>
     </div>
-    <h4>${cook.name!'Unnamed cook'}</h4>
-    <span class="rating"><#if cook.rating??>&#9733; ${cook.rating?string("0.0")}<#else>New</#if></span>
-    <div class="tag-row">
-      <#if cook.cuisine?has_content><span class="tag">${cook.cuisine}</span></#if>
-      <#list (cook.dietaryOptions)![] as d><span class="tag">${d}</span></#list>
-    </div>
-  </a>
-</#macro>
+  </section>
+
+</@layout.page>

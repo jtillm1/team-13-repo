@@ -23,7 +23,7 @@ public class HomeController {
     @GetMapping("/")
     public String home(Model model) {
         List<CookEntity> cooks = cookService.getAllCooks().stream().limit(PREVIEW_COUNT).toList();
-        model.addAttribute("cooks", cooks);
+        model.addAttribute("featuredCooks", cooks);
         return "index";
     }
 }

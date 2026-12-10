@@ -6,11 +6,15 @@
       <h1>MealShare</h1>
       <p>Order home-cooked meals and meal plans from local cooks who match your cuisine and dietary preferences.</p>
       <div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;">
-        <#if customerId??>
+        <#if cookId??>
+          <a href="/providers/${cookId?c}" class="btn btn-accent">Go to Dashboard</a>
+        <#elseif customerId??>
           <a href="/browse-cooks" class="btn btn-accent">Browse Cooks</a>
         <#else>
           <a href="/customers/new" class="btn btn-accent">Sign Up as a Customer</a>
           <a href="/customers/login" class="btn btn-outline-light">Log In</a>
+          <a href="/providers/new" class="btn btn-outline-light">Sign Up as a Cook</a>
+          <a href="/providers/login" class="btn btn-outline-light">Cook Log In</a>
         </#if>
       </div>
     </div>

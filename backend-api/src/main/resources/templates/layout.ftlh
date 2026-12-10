@@ -1,5 +1,13 @@
-<#import "layout.ftlh" as layout>
-<@layout.page title="Home">
+<#macro page title="MealShare">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title!'MealShare'} | MealShare</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
 
   <section class="hero page-section">
     <div class="container">
@@ -9,7 +17,10 @@
         <#if cookId??>
           <a href="/providers/${cookId?c}" class="btn btn-accent">Go to Dashboard</a>
         <#elseif customerId??>
-          <a href="/browse-cooks" class="btn btn-accent">Browse Cooks</a>
+          <li><a href="/customers/${customerId?c}">Dashboard</a></li>
+          <li><a href="/customers/${customerId?c}/edit">Settings</a></li>
+          <li><a href="/customers/logout">Log Out</a></li>
+          <li class="pill">Hi, ${customerName!''}</li>
         <#else>
           <a href="/customers/new" class="btn btn-accent">Sign Up as a Customer</a>
           <a href="/customers/login" class="btn btn-outline-light">Log In</a>

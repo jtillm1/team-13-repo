@@ -1,6 +1,8 @@
 <#import "layout.ftlh" as layout>
 <@layout.page title="Home">
 
+  <#assign shownCooks = (cooks![])>
+
   <section class="hero page-section">
     <div class="container">
       <h1>MealShare</h1>
@@ -10,6 +12,8 @@
           <a href="/providers/${cookId?c}" class="btn btn-accent">Go to Dashboard</a>
         <#elseif customerId??>
           <a href="/browse-cooks" class="btn btn-accent">Browse Cooks</a>
+        <#elseif cookId??>
+          <a href="/providers/${cookId?c}" class="btn btn-accent">Go to My Dashboard</a>
         <#else>
           <a href="/customers/new" class="btn btn-accent">Sign Up as a Customer</a>
           <a href="/customers/login" class="btn btn-outline-light">Log In</a>
@@ -26,11 +30,11 @@
         <h2>Meet a few of our cooks</h2>
         <p>Home cooks and caterers near you, rated by real customers.</p>
       </div>
-      <#if featuredCooks?size == 0>
-        <p>No cooks have joined yet.</p>
+      <#if shownCooks?size == 0>
+        <p style="color:var(--color-text-muted);">No cooks have joined yet.</p>
       <#else>
         <div class="grid grid-3">
-          <#list featuredCooks as cook>
+          <#list shownCooks as cook>
             <@layout.cookCard cook=cook />
           </#list>
         </div>

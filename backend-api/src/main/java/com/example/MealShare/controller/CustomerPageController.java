@@ -21,6 +21,8 @@ import com.example.MealShare.entity.CustomerEntity;
 import com.example.MealShare.service.CookService;
 import com.example.MealShare.entity.MealPlanEntity;
 import com.example.MealShare.service.CustomerService;
+import com.example.MealShare.service.CustomerSubscriptionService;
+import com.example.MealShare.service.OrderService;
 import com.example.MealShare.service.MealPlanService;
 import com.example.MealShare.service.ReviewService;
 
@@ -44,17 +46,23 @@ public class CustomerPageController {
     private final CookService cookService;
     private final MealPlanService mealPlanService;
     private final ReviewService reviewService;
+    private final CustomerSubscriptionService subscriptionService;
+    private final OrderService orderService;
 
     // spring injects the services through this constructor
     public CustomerPageController(
             CustomerService customerService,
             CookService cookService,
             MealPlanService mealPlanService,
-            ReviewService reviewService) {
+            ReviewService reviewService,
+            CustomerSubscriptionService subscriptionService,
+            OrderService orderService) {
         this.customerService = customerService;
         this.cookService = cookService;
         this.mealPlanService = mealPlanService;
         this.reviewService = reviewService;
+        this.subscriptionService = subscriptionService;
+        this.orderService = orderService;
     }
 
 
@@ -174,6 +182,10 @@ public class CustomerPageController {
         }
 
         model.addAttribute("customer", customer);
+
+        // the dashboard template lists these, so they must be in the model
+        model.addAttribute("subscriptions", subscriptionService.getSubscriptionsForCustomer(id));
+        model.addAttribute("orders", orderService.getOrdersForCustomer(id));
         return "customer-dashboard";
     }
 

@@ -1,7 +1,7 @@
 <#import "layout.ftlh" as layout>
 <@layout.page title="Home">
 
-  <#assign shownCooks = (cooks![])>
+  <#assign shownCooks = (featuredCooks![])>
 
   <section class="hero page-section">
     <div class="container">
@@ -12,8 +12,6 @@
           <a href="/providers/${cookId?c}" class="btn btn-accent">Go to Dashboard</a>
         <#elseif customerId??>
           <a href="/browse-cooks" class="btn btn-accent">Browse Cooks</a>
-        <#elseif cookId??>
-          <a href="/providers/${cookId?c}" class="btn btn-accent">Go to My Dashboard</a>
         <#else>
           <a href="/customers/new" class="btn btn-accent">Sign Up as a Customer</a>
           <a href="/customers/login" class="btn btn-outline-light">Log In</a>

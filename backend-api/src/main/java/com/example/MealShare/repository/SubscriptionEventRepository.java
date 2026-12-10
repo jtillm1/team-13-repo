@@ -15,4 +15,5 @@ public interface SubscriptionEventRepository extends JpaRepository<SubscriptionE
     List<SubscriptionEventEntity> findBySubscription_Plan_Cook_IdAndSeenByProviderFalse(Long cookId);
 
     long countBySubscription_Plan_Cook_IdAndSeenByProviderFalse(Long cookId);
+void deleteBySubscription_Customer_Id(Long customerId);
 }

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${title} | MealShare</title>
+  <title>${title!'MealShare'} | MealShare</title>
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
@@ -26,7 +26,7 @@
           <li><a href="/customers/${customerId?c}">Dashboard</a></li>
           <li><a href="/customers/${customerId?c}/edit">Settings</a></li>
           <li><a href="/customers/logout">Log Out</a></li>
-          <li class="pill">Hi, ${customerName}</li>
+          <li class="pill">Hi, ${customerName!''}</li>
         <#else>
           <li><a href="/customers/login">Log In</a></li>
           <li><a href="/customers/new" class="pill">Sign Up</a></li>

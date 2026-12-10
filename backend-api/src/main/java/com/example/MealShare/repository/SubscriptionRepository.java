@@ -18,4 +18,12 @@ public interface SubscriptionRepository extends JpaRepository<SubscriptionEntity
     long countByPlan_IdAndStatus(Long planId, SubscriptionStatus status);
 
     boolean existsByPlan_Id(Long planId);
+
+    // one customer's subscriptions, newest first
+List<SubscriptionEntity> findByCustomer_IdOrderByCreatedDateDescIdDesc(Long customerId);
+
+// stops a customer from subscribing twice to the same plan
+boolean existsByCustomer_IdAndPlan_IdAndStatus(Long customerId, Long planId, SubscriptionStatus status);
+
+void deleteByCustomer_Id(Long customerId);
 }

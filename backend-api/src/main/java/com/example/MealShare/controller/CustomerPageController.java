@@ -1,5 +1,6 @@
 package com.example.MealShare.controller;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +19,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.MealShare.entity.CustomerEntity;
 import com.example.MealShare.service.CookService;
+import com.example.MealShare.entity.MealPlanEntity;
 import com.example.MealShare.service.CustomerService;
+import com.example.MealShare.service.MealPlanService;
+import com.example.MealShare.service.ReviewService;
 
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -38,13 +42,19 @@ public class CustomerPageController {
     // services contain the actual customer and cook operations
     private final CustomerService customerService;
     private final CookService cookService;
+    private final MealPlanService mealPlanService;
+    private final ReviewService reviewService;
 
-    // spring injects both services through this constructor
+    // spring injects the services through this constructor
     public CustomerPageController(
             CustomerService customerService,
-            CookService cookService) {
+            CookService cookService,
+            MealPlanService mealPlanService,
+            ReviewService reviewService) {
         this.customerService = customerService;
         this.cookService = cookService;
+        this.mealPlanService = mealPlanService;
+        this.reviewService = reviewService;
     }
 
 
@@ -289,9 +299,18 @@ public class CustomerPageController {
     @GetMapping("/browse-cooks/{id}")
     public String cookProfile(
             @PathVariable Long id,
+            @RequestParam(required = false) Long plan,
             Model model) {
 
         model.addAttribute("cook", cookService.getCookById(id));
+
+        // only plans the cook has left active are shown to customers
+        model.addAttribute("plans", mealPlanService.getPlansByCook(id).stream()
+                .filter(MealPlanEntity::isActive)
+                .toList());
+        model.addAttribute("reviews", reviewService.getReviewsForCook(id));
+        model.addAttribute("selectedPlanId", plan);
+        model.addAttribute("today", LocalDate.now().toString());
         return "cook-profile";
     }
 
